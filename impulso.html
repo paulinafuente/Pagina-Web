@@ -151,6 +151,9 @@
       <form id="form" method="POST" action="https://8fa668c3.sibforms.com/serve/MUIFAIqQ6ACnZSjlMNuYsCPyRQgoGL-ZPGbspadqUgLWybf7HHPmZ1Z4ESctFjJtXTTXhbcSpUyZOJkZbv1Urts6BU5PH6BeJlvCjaiicikQb3YiJiNLQeAHVC1moCp-gPfJRVTRw9zLMVceVdZCgDNvoLXgm2cE4IHIRNn4KNgi-VBVT-GEE8SRLbjbl-Kpiup-T66huhzmACWqxA==" novalidate>
         <div class="field"><input type="text" name="NOMBRE" maxlength="200" placeholder="Tu nombre" autocomplete="given-name" required></div>
         <div class="field"><input type="email" name="EMAIL" placeholder="Tu email" autocomplete="email" required></div>
+        <div class="field"><input type="tel" id="telefono" maxlength="20" placeholder="Tu teléfono" autocomplete="tel" inputmode="tel" required></div>
+        <input type="hidden" name="SMS">
+        <input type="hidden" name="SMS__COUNTRY_CODE" value="+34">
         <label class="legal"><input type="checkbox" id="privacidad" required> <span>He leído y acepto la <a href="#">política de privacidad</a></span></label>
         <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
         <input type="hidden" name="locale" value="es">
@@ -167,6 +170,20 @@
   var btn = document.getElementById("btn");
   var msg = document.getElementById("msg");
   var textoMsg = msg.textContent;
+  var PREFIJOS = ["593","591","595","598","502","503","504","505","506","507","351","52","54","56","57","58","51","53","34","33","39","44","49","41","32","31","1"];
+  function telefono(v){
+    var t = v.replace(/[^\d+]/g, "");
+    if(t.indexOf("00") === 0) t = "+" + t.slice(2);
+    var prefijo = "+34", numero = t;
+    if(t.charAt(0) === "+"){
+      var d = t.slice(1);
+      for(var i=0;i<PREFIJOS.length;i++){ if(d.indexOf(PREFIJOS[i]) === 0){ prefijo = "+" + PREFIJOS[i]; numero = d.slice(PREFIJOS[i].length); break; } }
+      if(numero === t) return null;
+    }
+    numero = numero.replace(/\D/g, "");
+    if(numero.length < 6 || numero.length > 13) return null;
+    return { prefijo: prefijo, numero: numero };
+  }
   function aviso(t){ msg.textContent = t; msg.style.color = "#ff6b6b"; }
   form.addEventListener("submit", function(e){
     e.preventDefault();
@@ -174,6 +191,10 @@
     var email = form.EMAIL.value.trim();
     if(!nombre){ aviso("Escribe tu nombre."); return; }
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ aviso("Revisa tu email."); return; }
+    var tel = telefono(document.getElementById("telefono").value);
+    if(!tel){ aviso("Revisa tu teléfono. Si no es de España, añade el prefijo (ej. +52)."); return; }
+    form.SMS__COUNTRY_CODE.value = tel.prefijo;
+    form.SMS.value = tel.numero;
     if(!document.getElementById("privacidad").checked){ aviso("Acepta la política de privacidad para entrar."); return; }
     msg.textContent = textoMsg; msg.style.color = "";
     btn.disabled = true; btn.textContent = "Entrando…";
